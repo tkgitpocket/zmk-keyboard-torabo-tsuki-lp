@@ -7,5 +7,15 @@ include:
     shield: torabo_tsuki_lp_right
     snippet: "studio-rpc-usb-uart split-central input-trackball input-listener input-split-listener"
     artifact-name: torabo_tsuki_lp_right_central
+  # 高分解能ダイヤル構成（左にダイヤル、右にトラックボール）。
+  # ダイヤルとミニトラックパッドは左の同じコネクタを使うため排他。
+  - board: bmp_boost
+    shield: torabo_tsuki_lp_left
+    snippet: "studio-rpc-usb-uart input-hires-dial"
+    artifact-name: torabo_tsuki_lp_dial_left_peripheral
+  - board: bmp_boost
+    shield: torabo_tsuki_lp_right
+    snippet: "studio-rpc-usb-uart split-central input-trackball input-listener split-input-hires-dial"
+    artifact-name: torabo_tsuki_lp_dial_right_central
   - board: bmp_boost
     shield: settings_reset

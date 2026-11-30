@@ -1,14 +1,14 @@
+#define TORABO_TSUKI_LP_RIGHT 1
+#define TORABO_TSUKI_LP_MATRIX_COL_OFFSET 7
+
 #include "torabo_tsuki_lp.dtsi"
 #include <input/processors.dtsi>
-#include <zephyr/dt-bindings/input/input-event-codes.h> // DYA Studio: ランタイム入力プロセッサ(zmk-module-runtime-input-processor)が使うINPUT_EV_REL等
+#include <zephyr/dt-bindings/input/input-event-codes.h> // DYA Studio: ランタイム入力プロセッサが使うINPUT_EV_REL等
 #include <dt-bindings/zmk/input_transform.h>
-#include <scroll-snap.dtsi> // スクロールスナップ ZMK Scroll Snap Module(https://github.com/kot149/zmk-scroll-snap)を使う
-#include "../../../config/layers.dtsi"
 
 / {
     // DYA Studio: トラックボールのXY速度を独立に微調整できるようにする
-    // （既定は1/1=補正なしで既存のスケール値を変えない）。トラックパッド側の
-    // 同種インスタンスは input-split-listener スニペット側で定義している。
+    // （既定は1/1=補正なしで本家の挙動を変えない）
     trackball_speed_rip: trackball_speed_rip {
         compatible = "zmk,input-processor-runtime";
         processor-label = "tball"; // CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_NAME_MAX_LEN(既定8文字)制限のため短縮
@@ -26,45 +26,7 @@
 &pointing_listener {
     input-processors =
         <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>,
-        <&zip_xy_scaler 1 2>, // カーソル移動速度を遅くする
         <&trackball_speed_rip>; // DYA StudioからXY速度を微調整可能にする
-
-    // カーソル遅くする
-    slow_cursor {
-        layers = <SLOWTRACKBALL_L>;
-        input-processors =
-            <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>,
-            <&zip_xy_scaler 1 6>;
-    };
-
-    scroller {
-        layers = <SCROLL_L>;
-        input-processors =
-            <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_snap>, // スクロールスナップ機能を入れる
-            <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>, // スクロール方向をWindowsに合わせる
-            <&zip_scroll_scaler 1 4>; // スクロール速度調整(Soa44では1/8)
-    };
-
-    // 低速スクロール（1/8 速度）
-    slow_scroller {
-        layers = <SLOWSCROLL_L>;
-        input-processors =
-            <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_snap>, // スクロールスナップ機能を入れる
-            <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>, // スクロール方向をWindowsに合わせる
-            <&zip_scroll_scaler 1 8>; // 1/6ではそんなに遅くなかった
-    };
-
-    // 高速スクロール
-    fast_scroller {
-        layers = <FASTRSCROLL_L>;
-        input-processors =
-            <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_snap>, // スクロールスナップ機能を入れる
-            <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>, // スクロール方向をWindowsに合わせる
-            <&zip_scroll_scaler 3 2>; // スクロール速度調整(Soa44では1/8)
-    };
 };
 
 &size_s_transform {

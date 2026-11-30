@@ -4,8 +4,6 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: sekigon-gonnoc
       url-base: https://github.com/sekigon-gonnoc
-    - name: kot149
-      url-base: https://github.com/kot149
     - name: cormoran
       url-base: https://github.com/cormoran
   projects:
@@ -106,11 +104,7 @@ manifest:
     - name: zmk-feature-non-lipo-battery-management
       remote: sekigon-gonnoc
       revision: main
-    - name: zmk-scroll-snap
-      remote: kot149
-      revision: v1
-    - name: zmk-layout-shift
-      remote: kot149
-      revision: v2
+    - name: zmk-driver-hires-dial
+      remote: sekigon-gonnoc
   self:
     path: config

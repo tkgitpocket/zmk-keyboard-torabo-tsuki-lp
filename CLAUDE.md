@@ -29,13 +29,12 @@ git push  # .github/workflows/build.yml を起動
 config/
   west.yml        # ZMK 本体および外部モジュールの依存関係
   keymap.keymap   # メインキーマップ（シールドからインクルードされる）
-  layers.dtsi     # レイヤー番号の定数定義（DEFAULT_L, LEFT_L, SCROLL_L 等）
 
 boards/shields/torabo_tsuki_lp/
   torabo_tsuki_lp.dtsi          # 共通ハードウェア定義（GPIO マトリクス・SPI/I2C ピン・S/M/L レイアウト）
   torabo_tsuki_lp.keymap        # config/keymap.keymap をインクルードするだけの薄いラッパー
   torabo_tsuki_lp_left.overlay  # 左（ペリフェラル）— 最小限の XY 反転設定
-  torabo_tsuki_lp_right.overlay # 右（セントラル・トラックボール側）— pointing_listener の入力プロセッサ・scroll-snap・レイヤー別入力設定
+  torabo_tsuki_lp_right.overlay # 右（セントラル・トラックボール側）— pointing_listener の入力プロセッサ（本家と同じ XY 反転 + DYA 用速度調整）
   torabo_tsuki_lp_left.conf     # 左の Kconfig（ZMK Studio・BLE 送信電力・バッテリーProxy・スムーススクロール）
   torabo_tsuki_lp_right.conf    # 右の Kconfig（左と同内容）
   Kconfig.defconfig             # ZMK_SPLIT・SPI・INPUT・ZMK_MOUSE を有効化
@@ -48,6 +47,8 @@ snippets/
   input-split/          # ペリフェラル側でポインティングイベントを中継する input-split を有効化
   input-split-listener/ # セントラル側で split ポインティングイベントを受信
   split-central/        # CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y を設定
+  input-hires-dial/     # 高分解能ダイヤル（I2C）。左のペリフェラルに適用
+  split-input-hires-dial/ # セントラル側でダイヤルの回転イベントを受信
 
 src/
   board.c                       # BLE 接続の電力管理（非アクティブ時間に応じた 4 段階スリープ）
@@ -68,52 +69,21 @@ src/
 `torabo_tsuki_lp.dtsi` に S（10×4）・M（12×4）・L（12×5）の 3 種類の物理レイアウトを定義。
 `zmk,physical-layout = &physical_layout_l` はビルド時のデフォルト選択に過ぎず、複数レイアウトを1つのファームウェアに含めた上でZMK Studio等から実際に使うレイアウトを選べる。
 
-**本リポジトリの実機はMサイズ専用**（ユーザーが実際に使用しているハードウェア）。Mサイズには以下が物理的に存在しない：
-
-- 最上段の行（Lサイズのみに存在する行）
-- デフォルトレイヤーの G と H の間にある2キー（`config/keymap.keymap` で `&none &none` としているのはこのため）
-
-キーマップを編集する際は、これらの位置に実際のキー割り当てを行わないこと（`&none` のまま維持する）。
+**本リポジトリの実機はMサイズ専用**（ユーザーが実際に使用しているハードウェア）。キーマップ・物理レイアウトは本家（upstream）のものをそのまま使い、カスタマイズは DYA Studio 側で行う方針（ブランチ `dya-studio-level2-default-keymap`）。
 
 右オーバーレイでは各トランスフォームに `col-offset = <7>` を適用し、右半体のマトリクス列を正しくオフセットする。
 
 ### ポインティングデバイス入力パイプライン
 
-共通 `.dtsi` で `pointing_listener` は `status = "disabled"` として定義されている。スニペットで有効化してデバイスを接続する。右オーバーレイでレイヤーごとの入力プロセッサ分岐を設定している。
+共通 `.dtsi` で `pointing_listener` は `status = "disabled"` として定義されている。スニペットで有効化してデバイスを接続する。入力プロセッサは本家同様 XY 反転のみ。DYA Studio から速度を調整するため `zmk,input-processor-runtime`（`trackball_speed_rip` / `trackpad_speed_rip`）を末尾に挟んでいる（既定は補正なし）。
 
-| レイヤー | 動作 |
-| -------- | ---- |
-| 通常時 | XY 反転・1/2 速度 |
-| SLOWTRACKBALL_L | XY 反転・1/6 速度（低速カーソル） |
-| SCROLL_L | スクロールモード（scroll-snap・X軸反転・1/5 速度） |
-| FASTRSCROLL_L | 高速スクロール（scroll-snap・X軸反転・3/2 速度） |
+### 高分解能ダイヤル
 
-[zmk-scroll-snap](https://github.com/kot149/zmk-scroll-snap) と [zmk-layout-shift](https://github.com/kot149/zmk-layout-shift) モジュール（kot149）を使用。
+[高分解能ダイヤルモジュール](https://booth.pm/ja/items/8783950)（I2C 0x75）は左半体に `input-hires-dial`、セントラル（右）に `split-input-hires-dial` を適用して使う（`build.yaml` の `*_dial_*`）。ミニトラックパッドと同じコネクタ・I2C ピンを使うため左では排他。押し込みボタンは物理レイアウトに追加されるキー位置として DYA Studio で割り当てられる。回転（`sensor-bindings`）は `config/keymap.keymap` に直接記述する（Studio からは編集できない見込み）。
 
 ### キーマップ
 
-`config/keymap.keymap` で全レイヤーを定義。記号キーは [zmk-layout-shift](https://github.com/kot149/zmk-layout-shift) の `layout_shift_map_us_to_jis` マップにより、US 配列前提のキーコード（`AT`・`DOUBLE_QUOTES` 等の標準キーコード）から JIS 配列 OS 向けのスキャンコードへ変換される。`&kp` は KeymapEditor 互換性のため `zmk,behavior-layout-shift-key-press` でオーバーライドしている。Bluetooth レイヤーに配置した `&tog_ls_on` を一度押すと変換が有効化され、以降は設定が永続化される。
-
-レイヤー定数は `config/layers.dtsi` で定義し、キーマップと右オーバーレイの両方から参照する。
-
-| 番号 | 定数名 | 用途 |
-| ---- | ------ | ---- |
-| 0 | DEFAULT_L | ベース QWERTY（Windows 用としてそのまま使う） |
-| 1 | APPLE_L | macOS・iOS 共用バリアント（キーコードが同一のため統合） |
-| 2 | LEFT_L | 記号（左親指で起動） |
-| 3 | RIGHT_L | 数字・F キー（右親指で起動） |
-| 4 | TRACKBALL_L | マウスボタン |
-| 5 | SLOWTRACKBALL_L | 低速カーソルモード |
-| 6 | SCROLL_L | スクロールモード |
-| 7 | FASTRSCROLL_L | 高速スクロールモード |
-| 8 | CENTER_L | ナビゲーション・クリップボード |
-| 9 | CENTER2_L | ナビゲーション・クリップボード（Mac 用） |
-| 10 | BT_L | Bluetooth プロファイル切り替え |
-| 11 | SLOWSCROLL_L | 低速スクロールモード |
-
-`out_bt_0`/`out_bt_1`（BT プロファイル 0・1）は `&to 0` で DEFAULT_L（Windows）に、`out_bt_2`〜`out_bt_4`（プロファイル 2〜4）は `&to 1` で APPLE_L に切り替える。プロファイルごとに最後に使ったレイヤーではなく常にこのデフォルトレイヤーへ戻る。
-
-`config/keymap.keymap` 内の `&lt`/`&mo`/`&to` の第1引数は、[KeymapEditor](https://nickcoutsos.github.io/keymap-editor/) がCプリプロセッサを実行せず生テキストをそのまま解釈する仕様のため、上記マクロ名ではなく数値リテラルを直接記述している（`layers.dtsi` のマクロは右オーバーレイ側でのみ使用）。
+`config/keymap.keymap` は本家のものと同一。編集は DYA Studio（ZMK Studio）で行う。旧カスタムキーマップ（12 レイヤー・JIS 変換・スクロール各レイヤー等）は ブランチ `dya-studio-level2` を参照。
 
 ### 電力管理（`src/board.c`）
 
@@ -138,8 +108,7 @@ src/
 | zmk-driver-iqs7211e | sekigon-gonnoc | トラックパッドドライバ |
 | zmk-feature-cdc-acm-bootloader-trigger | sekigon-gonnoc v0.2 | USB ブートローダートリガー |
 | zmk-feature-non-lipo-battery-management | sekigon-gonnoc | 非 LiPo バッテリー ADC 管理 |
-| zmk-scroll-snap | kot149 v1 | スクロール軸ロック機能 |
-| zmk-layout-shift | kot149 v2 | US -> JIS 等のキーコード変換（実行時レイアウトシフト） |
+| zmk-driver-hires-dial | sekigon-gonnoc | 高分解能ダイヤルドライバ |
 | zmk-module-ble-management | cormoran（固定コミット、下記参照） | DYA StudioからBLEプロファイルの一覧・名前付け・切替・ペア解除・出力優先度切替を行うRPCモジュール（右のみ有効） |
 
 ## DYA Studio対応
