@@ -8,6 +8,18 @@
 #include <behaviors/hires_dial.dtsi>
 #endif
 
+/* M/Lサイズのキー位置30（B の右隣）はダイヤル構成ではダイヤルの押し込みボタンになる
+ * （snippets/input-hires-dial 参照）。それ以外のビルドでは本家のキーのまま。 */
+#if defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
+#define DIAL_BTN_L0 &mkp MCLK
+#define DIAL_BTN_L2 &kp C_MUTE
+#define DIAL_BTN_L3 &hires_dial_radial_controller_button
+#else
+#define DIAL_BTN_L0 &kp SPACE
+#define DIAL_BTN_L2 &trans
+#define DIAL_BTN_L3 &trans
+#endif
+
 / {
     combos {
         compatible = "zmk,combos";
@@ -27,13 +39,8 @@
 &kp ESC    &kp N1     &kp N2    &kp N3    &kp N4    &kp N5                                                         &kp N6       &kp N7    &kp N8     &kp N9    &kp N0                &kp BSPC
 &kp TAB    &kp Q      &kp W     &kp E     &kp R     &kp T                                                          &kp Y        &kp U     &kp I      &kp O     &kp P                 &kp BSPC
 &kp CAPS   &kp A      &kp S     &kp D     &kp F     &kp G        &mkp LCLK                  &mkp RCLK              &kp H        &kp J     &kp K      &kp L     &kp SEMI              &kp SQT
-&kp LSHFT  &kp Z      &kp X     &kp C     &kp V     &kp B        &kp SPACE                  &kp RET                &kp N        &kp M     &kp COMMA  &kp DOT   &mt RIGHT_SHIFT FSLH  &kp RSHFT
+&kp LSHFT  &kp Z      &kp X     &kp C     &kp V     &kp B        DIAL_BTN_L0                  &kp RET                &kp N        &kp M     &kp COMMA  &kp DOT   &mt RIGHT_SHIFT FSLH  &kp RSHFT
 &kp LCTRL  &kp LCTRL  &kp LGUI  &kp LALT  &kp BSPC  &lt 2 SPACE  &mt LEFT_SHIFT LANGUAGE_1  &mt RSHIFT LANGUAGE_2  &lt 3 ENTER  &kp BSPC  &kp RALT   &kp RGUI  &kp RCTRL             &kp RCTRL
-#if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
-&msc SCRL_UP &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MCLK
-#elif defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
-&mkp MCLK
-#endif
             >;
         };
 
@@ -43,11 +50,6 @@
 &trans  &trans  &trans  &trans     &trans     &trans                  &trans  &trans     &trans     &trans  &trans  &trans
 &trans  &trans  &trans  &mkp RCLK  &mkp LCLK  &trans  &trans  &trans  &trans  &mkp LCLK  &mkp RCLK  &trans  &trans  &trans
 &trans  &trans  &trans  &trans     &trans     &trans  &trans  &trans  &trans  &trans     &trans     &trans  &trans  &trans
-#if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
-&msc SCRL_UP &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MCLK
-#elif defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
-&mkp MCLK
-#endif
 &trans  &trans  &trans  &trans     &trans     &trans  &trans  &trans  &trans  &trans     &trans     &trans  &trans  &trans
             >;
         };
@@ -57,13 +59,8 @@
 &trans  &trans            &trans            &trans      &trans      &trans                      &trans          &trans         &trans            &trans             &trans         &trans
 &trans  &kp LS(NUMBER_1)  &kp LS(NUMBER_2)  &kp LS(N3)  &kp LS(N4)  &kp LS(N5)                  &kp LS(N6)      &kp LS(N7)     &kp LS(N8)        &kp LS(N9)         &kp LS(N0)     &trans
 &trans  &kp N1            &kp N2            &kp N3      &kp N4      &kp N5      &trans  &trans  &kp LEFT_BRACE  &kp MINUS      &kp EQUAL         &kp RIGHT_BRACE    &kp COLON      &trans
-&trans  &kp N6            &kp N7            &kp N8      &kp N9      &kp N0      &trans  &trans  &kp LS(MINUS)   &kp LS(EQUAL)  &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp BACKSLASH  &trans
+&trans  &kp N6            &kp N7            &kp N8      &kp N9      &kp N0      DIAL_BTN_L2  &trans  &kp LS(MINUS)   &kp LS(EQUAL)  &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp BACKSLASH  &trans
 &trans  &trans            &trans            &trans      &trans      &trans      &trans  &trans  &kp TAB         &kp DEL        &trans            &trans             &trans         &trans
-#if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
-&msc SCRL_UP &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MCLK
-#elif defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
-&kp C_MUTE
-#endif
             >;
         };
 
@@ -72,13 +69,8 @@
 &trans  &trans   &trans   &trans        &trans        &trans                      &trans            &trans     &trans         &trans     &trans      &trans
 &trans  &kp F1   &kp F2   &kp F3        &kp F4        &kp F5                      &kp HOME          &kp PG_UP  &kp PAGE_DOWN  &kp END    &kp ESCAPE  &trans
 &trans  &kp F6   &kp F7   &kp F8        &kp F9        &kp F10     &trans  &trans  &kp LEFT          &kp DOWN   &kp UP_ARROW   &kp RIGHT  &kp TAB     &trans
-&trans  &kp F11  &kp F12  &out OUT_USB  &out OUT_BLE  &bt BT_NXT  &trans  &trans  &kp SINGLE_QUOTE  &kp DQT    &kp GRAVE      &kp TILDE  &kp PIPE    &trans
+&trans  &kp F11  &kp F12  &out OUT_USB  &out OUT_BLE  &bt BT_NXT  DIAL_BTN_L3  &trans  &kp SINGLE_QUOTE  &kp DQT    &kp GRAVE      &kp TILDE  &kp PIPE    &trans
 &trans  &trans   &trans   &trans        &kp DELETE    &kp TAB     &trans  &trans  &trans            &trans     &trans         &trans     &trans      &trans
-#if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
-&msc SCRL_UP &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MCLK
-#elif defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
-&hires_dial_radial_controller_button
-#endif
             >;
         };
     };

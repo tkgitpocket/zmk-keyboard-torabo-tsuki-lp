@@ -79,7 +79,7 @@ src/
 
 ### 高分解能ダイヤル
 
-[高分解能ダイヤルモジュール](https://booth.pm/ja/items/8783950)（I2C 0x75）は左半体に `input-hires-dial`、セントラル（右）に `split-input-hires-dial` を適用して使う（`build.yaml` の `*_dial_*`）。ミニトラックパッドと同じコネクタ・I2C ピンを使うため左では排他。押し込みボタンは物理レイアウトに追加されるキー位置として DYA Studio で割り当てられる。回転（`sensor-bindings`）は `config/keymap.keymap` に直接記述する（Studio からは編集できない見込み）。
+[高分解能ダイヤルモジュール](https://booth.pm/ja/items/8783950)（I2C 0x75）は左半体に `input-hires-dial`、セントラル（右）に `split-input-hires-dial` を適用して使う（`build.yaml` の `*_dial_*`）。ミニトラックパッドと同じコネクタ・I2C ピンを使うため左では排他。押し込みボタンは B の右隣（M サイズのキー位置 30 = `RC(3,6)`、本家キーマップの `&kp SPACE`）に割り当てている（本家の「位置を追加する方式」ではなく既存位置を置き換える。物理キーはダイヤルに置き換え）。DYA Studio でこの位置を割り当てられる。回転（`sensor-bindings`）は `config/keymap.keymap` に直接記述する（Studio からは編集できない見込み）。
 
 ### キーマップ
 

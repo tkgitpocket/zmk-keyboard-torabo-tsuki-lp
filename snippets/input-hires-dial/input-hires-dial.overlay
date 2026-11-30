@@ -26,8 +26,8 @@
 
         dial-button {
             kscan = <&hires_dial_button_kscan>;
-            row-offset = <5>;
-            col-offset = <5>;
+            row-offset = <3>; // B の右隣（M/Lサイズのキー位置30 = RC(3,6)）。本家は RC(5,5) の追加位置
+            col-offset = <6>;
         };
     };
 
