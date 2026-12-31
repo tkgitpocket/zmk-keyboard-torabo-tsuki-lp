@@ -1,6 +1,16 @@
 #ifndef TORABO_TSUKI_LP_KEYMAP_SENSORS_DTSI
 #define TORABO_TSUKI_LP_KEYMAP_SENSORS_DTSI
 
+/* zmk-driver-hires-dial の動的割り当ては sensor-index 0 固定のため、
+ * ダイヤル構成ではダイヤルを先頭に置き、ポインタを 1, 2 にずらす。 */
+#if defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
+#define POINTER_X_SENSOR_INDEX 1
+#define POINTER_Y_SENSOR_INDEX 2
+#else
+#define POINTER_X_SENSOR_INDEX 0
+#define POINTER_Y_SENSOR_INDEX 1
+#endif
+
 / {
     pointer_encoder_sensor_x: pointer_encoder_sensor_x {
         status = "disabled";
@@ -13,7 +23,7 @@
     keymap_sensors: sensors {
         compatible = "zmk,keymap-sensors";
 #if defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
-        sensors = <&pointer_encoder_sensor_x &pointer_encoder_sensor_y &dynamic_hires_dial_sensor>;
+        sensors = <&dynamic_hires_dial_sensor &pointer_encoder_sensor_x &pointer_encoder_sensor_y>;
         triggers-per-rotation = <20>;
 #else
         sensors = <&pointer_encoder_sensor_x &pointer_encoder_sensor_y>;

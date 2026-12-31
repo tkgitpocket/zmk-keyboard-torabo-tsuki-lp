@@ -1,0 +1,20 @@
+/* 回転は keymap-sensors に登録されていれば ZMK split が自動で転送する
+ * （TORABO_TSUKI_LP_INPUT_HIRES_DIAL を定義すると登録される）。
+ * 押し込みを読むには、合成 kscan をレイアウトに割り当てる必要がある。 */
+/ {
+    chosen {
+        zmk,kscan = &kscan_hires_dial_composite;
+    };
+};
+
+&physical_layout_s {
+    kscan = <&kscan_hires_dial_composite>;
+};
+
+&physical_layout_m {
+    kscan = <&kscan_hires_dial_composite>;
+};
+
+&physical_layout_l {
+    kscan = <&kscan_hires_dial_composite>;
+};

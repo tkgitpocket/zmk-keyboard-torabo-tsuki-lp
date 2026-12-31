@@ -11,7 +11,7 @@
         source-name = "pointer-x";
         label = "Pointer X";
         sensor = <&pointer_encoder_sensor_x>;
-        sensor-index = <0>;
+        sensor-index = <POINTER_X_SENSOR_INDEX>;
         input-mode = "tick";
         target-role = "keyboard-left";
     };
@@ -21,7 +21,7 @@
         source-name = "pointer-y";
         label = "Pointer Y";
         sensor = <&pointer_encoder_sensor_y>;
-        sensor-index = <1>;
+        sensor-index = <POINTER_Y_SENSOR_INDEX>;
         input-mode = "tick";
         target-role = "keyboard-left";
     };
@@ -31,7 +31,7 @@
         source-name = "hires-dial";
         label = "HIRES Dial";
         sensor = <&dynamic_hires_dial_sensor>;
-        sensor-index = <2>;
+        sensor-index = <0>;
         input-unit = "microdegree";
 #if defined(TORABO_TSUKI_LP_HIRES_DIAL_RIGHT)
         target-role = "keyboard-right";

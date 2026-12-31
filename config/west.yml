@@ -4,52 +4,64 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: sekigon-gonnoc
       url-base: https://github.com/sekigon-gonnoc
+  # 2027-01-01 にビルドを確認した版に固定。更新するときはまとめて上げて再ビルドする。
   projects:
     - name: zmk
       url: https://github.com/sekigon-gonnoc/zmk
-      revision: v0.4+nemu-link
+      revision: 9006af61f93e0f13a786c8980728655a140e9409 # v0.4+nemu-link
       import: app/west.yml
     - name: zmk-feature-nemu-link
       url: https://github.com/sekigon-gonnoc/zmk-feature-nemu-link
-      revision: zmk-v0.4
+      revision: 77f6178e2a80108a91fe39dbca8bc9f7ff10ec92 # zmk-v0.4
       import: config/west.yml
     - name: zmk-feature-dynamic-settings
       remote: sekigon-gonnoc
+      revision: cf7ccd1b4d3546d64205cf5f005a9db6ea6e5980
     - name: zmk-feature-dynamic-input-processor
       remote: sekigon-gonnoc
+      revision: 0db4bfacd6c4c8fa5821f48ca888d93f534618d4
     - name: zmk-feature-dynamic-macro
       remote: sekigon-gonnoc
+      revision: 826b5213025a21384695aae5af92cb709dda833e
     - name: zmk-feature-dynamic-combo
       remote: sekigon-gonnoc
+      revision: dea6c29b6cbc0c3c1a193ced0b950c013ce69818
     - name: zmk-feature-dynamic-tap-dance
       remote: sekigon-gonnoc
+      revision: 5cd772f7ce3c82e80cca8c95441db69ae3154998
     - name: zmk-feature-dynamic-encoder
       remote: sekigon-gonnoc
+      revision: abc4de141b6f12703ab83bc735d394873e0d427c
     - name: zmk-feature-nemu-link-scan
       remote: sekigon-gonnoc
+      revision: 2c1d1eebaf8eb6120b4492cec09d74230e29762d
     - name: zmk-component-bmp-boost
       remote: sekigon-gonnoc
+      revision: 2f5567523b6f0bc39575d48ed746ed9d635edf8b
       import: west.yml
     - name: zmk-feature-status-led
       remote: sekigon-gonnoc
-      revision: main
+      revision: 6ad3fc6d5e673ced58478a1ea6bcf5cfb68cc959 # main
     - name: zmk-driver-paw3222
       remote: sekigon-gonnoc
-      revision: torabo-tsuki-nemu-link
+      revision: f5cef51c7b074d5abf4149ef6fd4690483f90ebe # torabo-tsuki-nemu-link
     - name: zmk-driver-iqs7211e
       remote: sekigon-gonnoc
+      revision: 436d3c42172abf812ec104521f29384fc02fc50e
     - name: zmk-feature-cdc-acm-bootloader-trigger
       remote: sekigon-gonnoc
-      revision: main
+      revision: 37ca1ef9e42d62040387590542585da033d12571 # main
     - name: zmk-feature-non-lipo-battery-management
       remote: sekigon-gonnoc
-      revision: main
+      revision: 43fa56fb7d1e065393e926b6caa0ea02cb86eca7 # main
     - name: zmk-driver-kscan-4-direction-switch
       remote: sekigon-gonnoc
+      revision: 2329edb80a589fdf4245b4edace0e9c1d3424b83
     - name: zmk-driver-hires-dial
       remote: sekigon-gonnoc
-      revision: dynamic-setting
+      revision: bfc0e80d0872bf82a71067d89a51ca1af78013e7 # dynamic-setting
     - name: zmk-driver-nemu-link-mic
       remote: sekigon-gonnoc
+      revision: 3c92e68823538ebe359dba6999e499b90b489363
   self:
     path: config

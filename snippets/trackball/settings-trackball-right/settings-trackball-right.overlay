@@ -5,7 +5,12 @@
         compatible = "zmk,input-processor-pointer";
         #input-processor-cells = <0>;
         status = "okay";
+        /* torabo_tsuki_lp_keymap_sensors.dtsi の並びに合わせる */
+#if defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
+        encoder-sensor-indices = <1 2>;
+#else
         encoder-sensor-indices = <0 1>;
+#endif
     };
 
     DYNAMIC_INPUT_PROCESSOR_POINTER_SETTINGS(
